@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>System Hack Simulation</title>
+<style>
+body{
+  margin:0;
+  background:#1a140f;
+  color:#00ffcc;
+  font-family:monospace;
+  text-align:center;
+  overflow:hidden;
+}
+canvas{position:fixed;top:0;left:0;z-index:-1;}
+.container{margin-top:50px; transition: transform 0.05s;}
+h1{
+  font-size:45px;
+  text-shadow:0 0 15px #00ffcc;
+}
+#text{
+  font-size:20px;
+  margin-top:20px;
+  white-space:pre-line;
+  text-shadow:0 0 8px #00ffaa;
+}
+#progressBox{
+  width:60%;
+  margin:auto;
+  margin-top:30px;
+  border:2px solid #00ffaa;
+}
+#progress{
+  height:20px;
+  width:0%;
+  background:#00ffaa;
+}
+button{
+  padding:12px 25px;
+  border:none;
+  background:#00ffaa;
+  color:#000;
+  font-size:18px;
+  cursor:pointer;
+  margin-top:30px;
+  font-weight:bold;
+}
+button:hover{background:#00cc88;}
+.hacker-img{
+  width:180px;
+  margin-bottom:10px;
+  filter:drop-shadow(0 0 15px #00ffaa);
+}
+.warning{
+  color:red;
+  font-size:30px;
+  text-shadow:0 0 20px red;
+  animation:blink 1s infinite;
+  margin-top:20px;
+}
+@keyframes blink{
+  0%{opacity:1;}
+  50%{opacity:0;}
+  100%{opacity:1;}
+}
+.glitch{
+  position:relative;
+  animation:glitch 0.3s infinite;
+}
+@keyframes glitch{
+  0%{left:0px;}
+  25%{left:2px;}
+  50%{left:-2px;}
+  75%{left:1px;}
+  100%{left:0px;}
+}
+#ipTracker{
+  position:absolute;
+  width:20px;
+  height:20px;
+  background:red;
+  border-radius:50%;
+  top:50px;
+  left:50px;
+  box-shadow:0 0 15px red;
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="container" id="container">
+
+<img src="images.jpg" class="hacker-img">
+
+<h1 class="glitch">SYSTEM ACCESS</h1>
+
+<div id="warning" class="warning">DEVICE HACKED!</div>
+
+<div id="text"></div>
+
+<div id="progressBox">
+  <div id="progress"></div>
+</div>
+
+<button onclick="startScan()">Start Scan</button>
+
+</div>
+
+<div id="ipTracker"></div>
+
+<!-- hacker alarm sound -->
+<audio id="alarm" loop>
+  <source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" type="audio/ogg">
+</audio>
+
+<script>
+/* MATRIX RAIN */
+let canvas=document.getElementById("matrix");
+let ctx=canvas.getContext("2d");
+canvas.height=window.innerHeight;
+canvas.width=window.innerWidth;
+let letters="01ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+letters=letters.split("");
+let fontSize=16;
+let columns=canvas.width/fontSize;
+let drops=[];
+for(let x=0;x<columns;x++) drops[x]=1;
+function draw(){
+  ctx.fillStyle="rgba(26,20,15,0.05)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#00ffaa";
+  ctx.font=fontSize+"px monospace";
+  for(let i=0;i<drops.length;i++){
+    let text=letters[Math.floor(Math.random()*letters.length)];
+    ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+    if(drops[i]*fontSize>canvas.height && Math.random()>0.975) drops[i]=0;
+    drops[i]++;
+  }
+}
+setInterval(draw,33);
+
+/* ULTIMATE SCAN WITH SOUND & SCREEN SHAKE */
+function startScan(){
+  document.getElementById("warning").style.display="none"; 
+  let progress=0;
+  let bar=document.getElementById("progress");
+  let text=document.getElementById("text");
+  let ipTracker=document.getElementById("ipTracker");
+  let container=document.getElementById("container");
+  let alarm=document.getElementById("alarm");
+  alarm.play();
+
+  text.innerHTML="Initializing system scan...\nCracking passwords...\nTracking IP addresses...\n";
+
+  let path=[
+    {x:50,y:50},{x:200,y:120},{x:400,y:60},{x:600,y:200},
+    {x:800,y:100},{x:1000,y:250},{x:1200,y:150},{x:1400,y:180}
+  ];
+  let pathIndex=0;
+
+  let trackerInterval=setInterval(function(){
+    if(pathIndex<path.length){
+      ipTracker.style.left=path[pathIndex].x+"px";
+      ipTracker.style.top=path[pathIndex].y+"px";
+      pathIndex++;
+    }
+  },250);
+
+  let scan=setInterval(function(){
+    progress+=2;
+    bar.style.width=progress+"%";
+
+    // Screen shake effect
+    let offsetX=Math.random()*10-5;
+    let offsetY=Math.random()*10-5;
+    container.style.transform=`translate(${offsetX}px, ${offsetY}px)`;
+
+    // Fake password cracking
+    let fakePass="";
+    let chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()";
+    for(let i=0;i<10;i++){
+      fakePass+=chars[Math.floor(Math.random()*chars.length)];
+    }
+    text.innerHTML+="\nPassword: "+fakePass;
+
+    if(progress==20) text.innerHTML+="\nScanning WhatsApp contacts...";
+    if(progress==40) text.innerHTML+="\nAnalyzing conversation history...";
+    if(progress==60) text.innerHTML+="\nDecrypting hidden data...";
+    if(progress==80) text.innerHTML+="\nBypassing firewall...\nAlmost done...";
+
+    if(progress>=100){
+      clearInterval(scan);
+      clearInterval(trackerInterval);
+      ipTracker.style.left=path[path.length-1].x+"px";
+      ipTracker.style.top=path[path.length-1].y+"px";
+      container.style.transform="none";
+      alarm.pause();
+      alarm.currentTime=0;
+
+      text.innerHTML="RESULT FOUND:\n\n😂 You are officially the funniest junior sister on this phone.\n\nRelax... this is not real hacking a little girl.\n\nBut since you discovered my secret mission 😅\nplease help me and send Rafiat’s correct number.";
+    }
+
+  },150);
+}
+</script>
+
+</body>
+</html>
